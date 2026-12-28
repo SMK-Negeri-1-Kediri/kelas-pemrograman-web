@@ -1,18 +1,14 @@
-# Gunakan image dasar Ubuntu
-FROM mcr.microsoft.com/devcontainers/base:ubuntu
+FROM node:22-bookworm-slim
 
-# Install Node.js dan npm
-RUN apt-get update && apt-get install -y nodejs npm
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends git curl ca-certificates \
+  && rm -rf /var/lib/apt/lists/*
 
-# Install tools tambahan seperti git dan curl
-RUN apt-get install -y git curl
+# pnpm mengikuti field packageManager di package.json lewat Corepack.
+RUN corepack enable
 
-# Set working directory
 WORKDIR /workspace
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN pnpm install --frozen-lockfile
 
-# Install dependencies
-COPY package.json .
-RUN npm install
-
-# Expose port untuk aplikasi web
 EXPOSE 3000

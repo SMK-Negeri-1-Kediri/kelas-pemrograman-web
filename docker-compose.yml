@@ -1,17 +1,32 @@
-version: '3.8'
 services:
   web:
     build: .
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 3000
     ports:
       - "3000:3000"
-    volumes:
-      - .:/workspace
+
+  # Database belum dipakai aplikasi saat ini; disiapkan untuk materi
+  # berikutnya. Salin .env.example menjadi .env dan isi password kuat
+  # sebelum menjalankan service ini. Jangan commit .env.
   db:
     image: mysql:5.7
     environment:
-      MYSQL_ROOT_PASSWORD: rootterra123
-      MYSQL_DATABASE: mydatabase
-      MYSQL_USER: terra
-      MYSQL_PASSWORD: terra123
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?isi MYSQL_ROOT_PASSWORD di file .env}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-mydatabase}
+      MYSQL_USER: ${MYSQL_USER:-terra}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?isi MYSQL_PASSWORD di file .env}
     ports:
-      - "3306:3306"
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p\"$$MYSQL_ROOT_PASSWORD\""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  db-data:

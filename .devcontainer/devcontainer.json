@@ -1,16 +1,16 @@
 {
-  "name": "Web Development Environment",
+  "name": "Kelas Pemrograman Web",
   "build": {
-    "dockerfile": "Dockerfile"
+    "dockerfile": "Dockerfile",
+    "context": ".."
   },
   "forwardPorts": [3000],
-  "postCreateCommand": "npm install",
+  "postCreateCommand": "corepack enable && pnpm install --frozen-lockfile",
   "customizations": {
     "vscode": {
       "extensions": [
         "dbaeumer.vscode-eslint",
         "esbenp.prettier-vscode",
-        "ms-python.python",
         "ms-azuretools.vscode-docker"
       ]
     }

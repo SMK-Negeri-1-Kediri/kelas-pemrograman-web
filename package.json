@@ -1,10 +1,15 @@
 {
-  "name": "web-development-project",
+  "name": "kelas-pemrograman-web",
   "version": "1.0.0",
-  "description": "Basic Web Development Project in GitHub Codespace",
+  "description": "Template awal kelas pemrograman web SMK Negeri 1 Kediri: HTML, CSS, JavaScript, dan Express.",
   "main": "server.js",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node --test"
   },
   "dependencies": {
     "express": "^4.18.2"
