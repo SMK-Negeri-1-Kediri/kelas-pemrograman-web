@@ -60,13 +60,36 @@ disajikan server.
 4. Muat ulang halaman dan periksa hasilnya. Jalankan `pnpm test`
    untuk memastikan server tetap sehat.
 
+Checklist berhasil:
+
+- [ ] Judul/teks halaman berubah sesuai editan `public/index.html`.
+- [ ] Warna berubah sesuai editan `public/style.css`, dan teks tetap
+      mudah dibaca (jaga kontras teks terhadap latar minimal 4.5:1
+      saat mengubah warna).
+- [ ] Klik tombol memunculkan pesan hitungan klik dari
+      `public/script.js`.
+- [ ] `pnpm test` lolos semua.
+
+## Troubleshooting
+
+| Gejala | Penyebab umum | Solusi |
+| --- | --- | --- |
+| `pnpm: command not found` | Corepack belum aktif | Jalankan `corepack enable`, lalu buka terminal baru |
+| Error versi Node/pnpm | Node terlalu lama | Cek `node -v` (perlu 20+) dan `pnpm -v` |
+| `EADDRINUSE` / port 3000 terpakai | Program lain memakai port 3000 | Tutup program itu, atau jalankan `PORT=8080 pnpm start` lalu buka port 8080 |
+| `PORT tidak valid` | Nilai `PORT` bukan angka 1-65535 | Perbaiki, misalnya `PORT=8080 pnpm start` |
+| Halaman tidak berubah | Browser cache / file yang diedit salah | Muat ulang paksa (Ctrl+Shift+R) dan cek file di `public/` |
+| Tombol tidak bereaksi | JavaScript nonaktif atau ID elemen berubah | Aktifkan JavaScript; pastikan ID `tombol-sapa` dan `pesan` cocok antara HTML dan `script.js` |
+
 ## Docker
 
 ```bash
 docker compose up --build web
 ```
 
-Lalu buka <http://127.0.0.1:3000>.
+Lalu buka <http://127.0.0.1:3000>. Port web hanya diterbitkan ke
+localhost secara bawaan; mengubahnya ke akses LAN adalah keputusan
+sadar guru/pengelola (pertimbangkan reverse proxy/TLS).
 
 Service database bersifat opsional dan belum dipakai aplikasi. Bila ingin
 menjalankannya, salin `.env.example` menjadi `.env`, isi password yang

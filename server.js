@@ -32,12 +32,56 @@ app.use((err, req, res, next) => {
   res.status(500).type('text/plain').send('500 - Terjadi kesalahan di server');
 });
 
+function parsePort(value) {
+  if (value === undefined || value === '') return 3000;
+  const port = Number(value);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new Error(
+      `PORT tidak valid: "${value}". Isi angka bulat 1-65535, misalnya PORT=8080.`,
+    );
+  }
+  return port;
+}
+
+function parseHost(value) {
+  const host = (value || '127.0.0.1').trim();
+  if (!host) throw new Error('HOST tidak boleh kosong, misalnya HOST=127.0.0.1.');
+  return host;
+}
+
 if (require.main === module) {
-  const port = Number(process.env.PORT) || 3000;
-  const host = process.env.HOST || '127.0.0.1';
-  app.listen(port, host, () => {
+  let port;
+  let host;
+  try {
+    port = parsePort(process.env.PORT);
+    host = parseHost(process.env.HOST);
+  } catch (err) {
+    console.error(err.message);
+    process.exit(1);
+  }
+  const server = app.listen(port, host, () => {
     console.log(`Server berjalan di http://${host}:${port}`);
   });
+  server.on('error', (err) => {
+    if (err.code === 'EADDRINUSE') {
+      console.error(
+        `Port ${port} sudah dipakai program lain. Tutup program itu atau ganti port, misalnya PORT=8080 pnpm start.`,
+      );
+    } else {
+      console.error(`Server gagal berjalan: ${err.message}`);
+    }
+    process.exit(1);
+  });
+  // Berhenti dengan bersih saat Docker/terminal mengirim sinyal stop.
+  for (const signal of ['SIGTERM', 'SIGINT']) {
+    process.on(signal, () => {
+      server.close(() => process.exit(0));
+      if (server.closeIdleConnections) server.closeIdleConnections();
+      setTimeout(() => process.exit(0), 10000).unref();
+    });
+  }
 }
 
 module.exports = app;
+module.exports.parsePort = parsePort;
+module.exports.parseHost = parseHost;

@@ -4,4 +4,7 @@ steps:
     commands:
       - corepack enable
       - pnpm install --frozen-lockfile
+      - node --check server.js
+      - node --check public/script.js
+      - node --check test/server.test.js
       - pnpm test

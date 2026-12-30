@@ -5,6 +5,11 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    groups:
+      patch-minor:
+        update-types:
+          - patch
+          - minor
   - package-ecosystem: docker
     directory: /
     schedule:

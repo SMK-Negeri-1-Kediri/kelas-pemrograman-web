@@ -4,7 +4,9 @@
     "dockerfile": "Dockerfile",
     "context": ".."
   },
-  "forwardPorts": [3000],
+  "forwardPorts": [
+    3000
+  ],
   "postCreateCommand": "corepack enable && pnpm install --frozen-lockfile",
   "customizations": {
     "vscode": {
@@ -13,6 +15,12 @@
         "esbenp.prettier-vscode",
         "ms-azuretools.vscode-docker"
       ]
+    }
+  },
+  "portsAttributes": {
+    "3000": {
+      "label": "Kelas Pemrograman Web",
+      "protocol": "http"
     }
   }
 }
