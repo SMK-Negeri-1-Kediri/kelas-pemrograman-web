@@ -27,6 +27,10 @@ services:
   # berikutnya. Salin .env.example menjadi .env dan isi password kuat
   # sebelum menjalankan service ini. Jangan commit .env.
   db:
+    # Opsional: hanya jalan dengan `docker compose --profile db up db`,
+    # agar `docker compose up` bawaan tidak menyalakan MySQL 5.7 (EOL)
+    # yang belum dipakai aplikasi. Versi DB tetap keputusan guru (#3).
+    profiles: ["db"]
     image: mysql:5.7
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?isi MYSQL_ROOT_PASSWORD di file .env}

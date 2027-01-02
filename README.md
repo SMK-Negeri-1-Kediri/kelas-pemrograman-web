@@ -91,9 +91,9 @@ Lalu buka <http://127.0.0.1:3000>. Port web hanya diterbitkan ke
 localhost secara bawaan; mengubahnya ke akses LAN adalah keputusan
 sadar guru/pengelola (pertimbangkan reverse proxy/TLS).
 
-Service database bersifat opsional dan belum dipakai aplikasi. Bila ingin
+Service database bersifat opsional (profile `db`, tidak ikut `docker compose up` bawaan) dan belum dipakai aplikasi. Bila ingin
 menjalankannya, salin `.env.example` menjadi `.env`, isi password yang
-kuat, lalu jalankan `docker compose up db`. File `.env` tidak boleh
+kuat, lalu jalankan `docker compose --profile db up db`. File `.env` tidak boleh
 di-commit, dan MySQL hanya diterbitkan ke `127.0.0.1:3306`.
 
 ## Berkontribusi
@@ -106,3 +106,12 @@ error. Jangan pernah menempel password atau token di issue.
 
 [MIT](LICENSE). Materi pihak ketiga, bila kelak ditambahkan, tetap
 mengikuti lisensi pemiliknya dan harus ditandai dengan jelas.
+
+## Devcontainer
+
+Image devcontainer memasang dependensi saat build agar cache layer
+terpakai, lalu `postCreateCommand` memasang lagi sesudah workspace
+di-mount (mount menimpa `node_modules` dari image) — install kedua
+memang disengaja, bukan duplikasi yang bisa asal dihapus. Ekstensi
+Prettier memakai `.prettierrc.json`; ESLint sengaja tidak
+direkomendasikan sampai guru memilih tooling lint.

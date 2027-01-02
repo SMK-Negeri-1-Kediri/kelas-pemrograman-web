@@ -8,3 +8,6 @@ steps:
       - node --check public/script.js
       - node --check test/server.test.js
       - pnpm test
+      # Smoke struktur Docker/Compose tanpa daemon Docker di agent CI:
+      # Dockerfile ada, compose mengikat localhost + profile db.
+      - node test/check-docker.mjs

@@ -19,7 +19,18 @@ app.use((req, res, next) => {
 // Hanya folder public/ yang boleh diakses lewat HTTP.
 // File root seperti server.js, package.json, dan docker-compose.yml
 // sengaja tidak disajikan.
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(
+  express.static(path.join(__dirname, 'public'), {
+    setHeaders(res, filePath) {
+      // HTML selalu divalidasi ulang agar editan siswa langsung terlihat;
+      // aset lain boleh di-cache singkat.
+      res.set(
+        'Cache-Control',
+        filePath.endsWith('.html') ? 'no-cache' : 'public, max-age=3600',
+      );
+    },
+  }),
+);
 
 app.use((req, res) => {
   res.status(404).type('text/plain').send('404 - Halaman tidak ditemukan');

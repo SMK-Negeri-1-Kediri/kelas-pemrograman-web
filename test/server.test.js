@@ -1,6 +1,9 @@
 const assert = require('node:assert/strict');
 const http = require('node:http');
 const { after, before, test } = require('node:test');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
 const app = require('../server');
 const { parseHost, parsePort } = require('../server');
 
@@ -97,4 +100,35 @@ test('parsePort dan parseHost memvalidasi konfigurasi', () => {
   assert.equal(parseHost(undefined), '127.0.0.1');
   assert.equal(parseHost(' 0.0.0.0 '), '0.0.0.0');
   assert.throws(() => parseHost('   '), /HOST tidak boleh kosong/);
+});
+
+test('HEAD halaman utama 200 tanpa badan, cache header terpasang', async () => {
+  const head = await new Promise((resolve, reject) => {
+    const req = http.request(`${baseUrl}/`, { method: 'HEAD' }, (res) => {
+      let body = '';
+      res.on('data', (c) => { body += c; });
+      res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body }));
+    });
+    req.on('error', reject);
+    req.end();
+  });
+  assert.equal(head.status, 200);
+  assert.equal(head.body, '');
+  assert.equal(head.headers['cache-control'], 'no-cache');
+  const css = await get('/style.css');
+  assert.equal(css.headers['cache-control'], 'public, max-age=3600');
+});
+
+test('script.js tombol sapa menghitung klik (DOM palsu)', () => {
+  const listeners = {};
+  const tombol = { addEventListener: (ev, fn) => { listeners[ev] = fn; } };
+  const pesan = { textContent: '' };
+  const document = {
+    getElementById: (id) => (id === 'tombol-sapa' ? tombol : pesan),
+  };
+  const code = fs.readFileSync(path.join(__dirname, '..', 'public', 'script.js'), 'utf8');
+  vm.runInNewContext(code, { document });
+  listeners.click();
+  listeners.click();
+  assert.match(pesan.textContent, /diklik 2 kali/);
 });
